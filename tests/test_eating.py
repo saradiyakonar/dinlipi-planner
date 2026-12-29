@@ -1,0 +1,19 @@
+"""How you ate: the evening report in the look back and the last day's on Meals. Claude is pretend."""
+from app import *
+CLAUDE = ROOT + '/tests/claude_pretend.py'; HEAD = 'Yes, you ate well today, with plenty of vegetables.'
+def meals(p): p['meals'] = {D: {'breakfast': {'name': 'Ruti, dim', 'eaten': True}, 'lunch': {'name': 'Bhat, dal, palong shaak', 'eaten': False}, 'dinner': {'name': 'Khichuri', 'eaten': False}}, '2027-02-09': {'lunch': {'name': 'Bhat, alu bhaja', 'eaten': True}, 'dinner': {'name': 'Pizza, cake', 'eaten': True}}}
+a = App(sample=True, now='2027-02-10T21:00:00', env={'DINLIPI_ASK': CLAUDE}); a.update(meals)
+def shows(): a.click('Look back', 'Button'); a.get('How you ate', None); a.get(re.compile('A simple look'), None); a.get(re.compile('^Vegetables: had today, 1 of the last 2 days'), None); a.get('Counted, though not ticked', None)
+def claude(): a.click('Ask Claude', within='How you ate'); a.get(HEAD, None); a.get('For dinner', None); a.get('Have a guava with breakfast.', None); a.show('How you ate', None); a.wait(.5); a.shot('eating')
+def tick(): a.click('Had it'); a.until(lambda: a.S['meals'][D]['lunch']['eaten'], 'ticked'); a.gone('Counted, though not ticked', None); a.get(HEAD, None)
+def changed(): a.update(lambda p: p['meals'][D].update(chai={'name': 'Banana', 'eaten': True})); a.gone(HEAD, None); a.get(re.compile('^Fruit: had today'), None)
+def away(): a.click('Not now'); a.closed(); a.gone('How you ate', None); a.gone('How today went', None)
+def page(): a.open('meals'); a.get('How you ate', None); a.show('How you ate', None); a.shot('eating-page')
+def didnt(): b = App(sample=True, env={'DINLIPI_ASK': '/nowhere'}); b.update(meals); b.gone('How you ate', None); b.update(lambda p: p['meals']['2027-02-09']['dinner'].update(eaten=False)); b.open('meals'); b.click('Didn’t have it'); b.until(lambda: 'dinner' not in b.S['meals']['2027-02-09'], 'gone'); b.get(re.compile('hard to say how'), None); b.click('Undo', i=-1); b.until(lambda: 'dinner' in b.S['meals']['2027-02-09'], 'back'); b.stop()
+def alone():
+    b = App(sample=True, now='2027-02-10T19:58:00', env={'DINLIPI_ASK': CLAUDE}); pings = lambda: [x for x in b.state()['pings'] if x[0] == 'How today went']; b.update(lambda p: (meals(p), p['profile'].update(sample=False, onboarded=True))); b.wait(1); same(pings(), []); b.gone('How today went', None)
+    b('clock', now='2027-02-10T20:00:00'); b.until(pings, 'the notification', 12); assert 'You ate mostly well.' in pings()[0][1], pings(); b.get('How today went', None); b.shot('evening-strip'); b('window', what='close'); b('tap'); b.until(lambda: b.ui['sheet'], 'the look back'); assert b('window', what='')['visible']; b.get(HEAD, None); b.get('Close the day', 'Button'); b.shot('look-back')
+    b.key('Escape'); b.closed(); b.get('How today went', None); b('clock', now='2027-02-10T20:05:00'); b.wait(1.5); same(len(pings()), 1); b('clock', now='2027-02-11T00:10:00'); b.wait(.6); b('tap'); b.get('How yesterday went', None); b.shot('look-back-yesterday'); b.click('Not now'); b.closed(); b.stop()
+def never(): b = App(sample=True, now='2027-02-10T15:00:00', env={'DINLIPI_ASK': '/nowhere'}); b.update(meals); b.open('settings'); b.pick('How your day went', 'Never'); b.until(lambda: b.S['settings'].get('evening') == 0, 'never'); b.shot('evening-setting'); b('clock', now='2027-02-10T20:30:00'); b.wait(1.5); assert not [x for x in b.state()['pings'] if x[0] == 'How today went']; b.open('today'); b.get('How today went', None); b.stop()
+bad = steps('eating', ('the evening report', shows), ('Claude’s words', claude), ('ticking a meal', tick), ('a changed plate', changed), ('putting it away', away), ('on the Meals page', page), ('didn’t have it, by day', didnt), ('the notification opens it', alone), ('never', never))
+print(a.stop()[-300:]); raise SystemExit(bad)

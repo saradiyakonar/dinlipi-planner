@@ -1,0 +1,41 @@
+# Made by building: swift build and pack.sh make these again
+.build/
+release/
+*.app
+*.dSYM/
+
+# Swift and Xcode, if the project is ever opened there
+.swiftpm/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+
+# Python, from the tests
+__pycache__/
+*.pyc
+.venv/
+
+# Screenshots and logs from test runs
+shots/
+*.log
+
+# Your own data and secrets: never in git
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.db
+*.db-*
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+
+# Mac and editor leftovers
+.DS_Store
+.vscode/
+.idea/
+*.swp
+.claude/settings.local.json
