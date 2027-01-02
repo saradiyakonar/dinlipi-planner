@@ -1,0 +1,16 @@
+import Foundation
+@testable import Core
+/// Pages: what belongs to what, what goes when something is deleted, and reading and writing the usual marks.
+func pageChecks() -> [String] { var bad: [String] = []; func ok(_ w: String, _ v: Bool) { if !v { bad.append("pages: " + w) } }
+  var s = Planner(); s.subjects = [Subject(id: "s", name: "AI", hue: 20, weekly: 60)]; s.topics = [Topic(id: "t", subjectId: "s", name: "Transformers", stage: 0), Topic(id: "u", subjectId: "s", name: "Evals", stage: 0)]; s.tasks = [Todo(id: "k", title: "Ship it", note: "First **this**\n- [x] one\n- two", createdAt: "2027-01-01")]
+  let t = s.pageOn(topic: "t", 1)!; ok("one page for a topic", s.pageOn(topic: "t", 2) == t && s.pages.count == 1); ok("none for nobody", s.pageOn(topic: "zz", 1) == nil && s.pageOn(1) == nil)
+  let a = s.pageIn(t, "Attention", 2), h = s.pageIn(a, "Heads", 3); s.write(page: t, [Para(t: "Hello"), Para(k: "page", page: a)], 4); ok("the way down", s.trail(h).map(s.titleOf) == ["Transformers", "Attention", "Heads"])
+  s.rename(page: t, "Attention is all", 5); ok("renaming the page renames the topic", s.topics[0].name == "Attention is all")
+  let k = s.pageOn(task: "k", 6)!; ok("a task’s notes move onto its page", s.pages.by(k)!.body.map(\.k) == ["p", "todo", "bullet"] && s.pages.by(k)!.body[0] == Para(t: "First this", m: [Bit(at: 6, n: 4, b: true)]) && s.pages.by(k)!.body[1].done == true)
+  s.write(page: k, [Para(k: "h1", t: "Plan"), Para(k: "todo", t: "call"), Para(k: "code", t: "x = 1")], 7); ok("and its words stay searchable", s.tasks[0].note == "# Plan\n[ ] call\n```\nx = 1\n```"); ok("there and back", readMarks(s.tasks[0].note) == s.pages.by(k)!.body)
+  let was = s; var d = s; d.drop(page: a); ok("a page goes with what’s inside it, and its link", d.pages.map(\.id) == [t, k] && d.pages[0].body == [Para(t: "Hello")]); let back = takeBack(d, before: was, after: d); ok("undo brings all of it back", back.pages == was.pages)
+  d = s; d.drop(subject: "s"); ok("deleting a subject takes its topics’ pages", d.pages.map(\.id) == [k] && d.topics.isEmpty); d.drop(task: "k"); ok("and a task its page", d.pages.isEmpty && d.tasks.isEmpty)
+  d = s; let e = d.pageOn(topic: "u", 8)!; d.tidy(page: e); ok("an empty page isn’t kept", d.page(topic: "u") == nil); d.tidy(page: t); ok("a full one is", d.page(topic: "t") != nil)
+  d.pages = [NotePage(id: "1", parent: "2"), NotePage(id: "2", parent: "1")]; ok("a loop doesn’t hang", d.trail("1").count == 2); d.drop(page: "1"); ok("nor deleting it", d.pages.isEmpty)
+  ok("marks inside marks", readInline("a **b *c* d** `*e*` 2 * 3 * 4") == ("a b c d *e* 2 * 3 * 4", [Bit(at: 2, n: 2, b: true), Bit(at: 4, n: 1, b: true, i: true), Bit(at: 5, n: 2, b: true), Bit(at: 8, n: 3, c: true)])); ok("links", readInline("see [this](https://a.b/c)") == ("see this", [Bit(at: 4, n: 4, link: "https://a.b/c")])); ok("snake_case and globs are left alone", readInline("my_var_name *.swift **").m.isEmpty)
+  let l = [Para(k: "number", t: "a"), Para(k: "number", t: "b", n: 1), Para(k: "number", t: "c"), Para(k: "line"), Para(k: "quote", t: "q")]; ok("numbers count by depth", markText(l) == "1. a\n  1. b\n2. c\n---\n> q"); ok("lists come back", readMarks(markText(l)) == l); return bad }

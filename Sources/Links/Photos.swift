@@ -40,7 +40,7 @@ struct PhotoShelf: Sendable { let dir: URL
   func read(_ id: String) -> Data? { ID.test(id) ? try? Data(contentsOf: file(id)) : nil }
   /// Opened, tidied and kept, ready to put on a recipe.
   func add(_ d: Data, by: String = "", page: String = "") throws -> Photo { guard let j = tidyPhoto(d) else { throw Why("not a picture") }; return Photo(id: try keep(j), by: by.orNil, page: page.orNil) }
-  private func used(_ s: Json) -> [String] { s.l("recipes").flatMap { [$0.o("card").s("id"), $0.o("cover").s("id")] }.filter(ID.test).unique }
+  private func used(_ s: Json) -> [String] { (s.l("recipes").flatMap { [$0.o("card").s("id"), $0.o("cover").s("id")] } + s.l("pages").flatMap { p in [p.o("cover").s("id")] + p.l("body").map { $0.o("pic").s("id") } }).filter(ID.test).unique }
   // Backups carry the pictures inside them.
   func pack(_ d: Data) -> Data { guard var s = (try? json(d)) as? Json else { return d }; var p: [String: String] = [:]; for id in used(s) { if let b = read(id) { p[id] = b.base64EncodedString() } }; if p.isEmpty { return d }; s["photos"] = p; return (try? JSONSerialization.data(withJSONObject: s, options: [.prettyPrinted, .withoutEscapingSlashes])) ?? d }
   func unpack(_ d: Data) -> Data { guard var s = (try? json(d)) as? Json, let p = s["photos"] as? Json else { return d }; for (id, v) in p { if let b = Data(base64Encoded: v as? String ?? ""), ID.test(id), PhotoShelf.name(b) == id { _ = try? keep(b) } }; s["photos"] = nil; return data(s) }

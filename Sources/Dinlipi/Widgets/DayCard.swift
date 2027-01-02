@@ -125,7 +125,7 @@ struct LateCard: View { @State private var edit: Todo?
         Check(false, "\(t.title), done", c: 265) { moving { undoable("Done: \(t.title.cut(40))", icon: "check") { $0.toggleTask(t.id, day) } } }
         Press(1, { edit = t }) { _ in VStack(alignment: .leading, spacing: 1) { Text(t.title).t(14, 540).one(); Text("\(plural(lateBy(t, day), "day")) late").sm().fg(T.ink2) }.grow() }
         Btn("Today", small: true) { send(t, day) }.accessibilityLabel("Do \(t.title) today")
-        Dots("More for \(t.title)", s: true, [MI("Move to \(relLow(next, day))", "arrowDown") { send(t, next) }, MI("Move to next week", "calendar") { send(t, addDays(weekStart(day), 7)) }, MI("Let it go", "x", bad: true) { moving { undoable("\(t.title.cut(40)) deleted") { $0.tasks.drop(t.id) } } }]) }.li(i, 8) } } }.padding(.vertical, -4) }; Spacer(minLength: 0) }
+        Dots("More for \(t.title)", s: true, [MI("Move to \(relLow(next, day))", "arrowDown") { send(t, next) }, MI("Move to next week", "calendar") { send(t, addDays(weekStart(day), 7)) }, MI("Let it go", "x", bad: true) { moving { undoable("\(t.title.cut(40)) deleted") { $0.drop(task: t.id) } } }]) }.li(i, 8) } } }.padding(.vertical, -4) }; Spacer(minLength: 0) }
     right: { if l.count > 1 { Btn(busy ? "Sorting" : "Sort them for me", small: true, icon: "sparkle", off: busy) { later { await sortLate() } } } }.sheet(for: $edit) { t, c in TaskSheet(t, close: c) } } }
 
 // ── The week ──

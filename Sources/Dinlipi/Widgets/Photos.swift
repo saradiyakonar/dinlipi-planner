@@ -35,7 +35,7 @@ private struct Found: View { let f: FoundPhoto, on: Bool, dim: Bool, gone: () ->
     .task(id: f.n) { let i = (try? await Mac.photos.thumb(f.n)).flatMap { $0 }.flatMap { picture($0, 500) }; if Task.isCancelled { return }; if let i { pic = i } else { gone() } } } }
 /// How big a kept photo is, read once.
 private var sizes: [String: CGSize] = [:]
-private func sizeOf(_ p: Photo) -> CGSize? { if let z = sizes[p.id] { return z }; guard let s = CGImageSourceCreateWithURL(Mac.shelf.file(p.id) as CFURL, nil), let q = CGImageSourceCopyPropertiesAtIndex(s, 0, nil) as? [CFString: Any], let w = q[kCGImagePropertyPixelWidth] as? Double, let h = q[kCGImagePropertyPixelHeight] as? Double, w > 0 else { return nil }; sizes[p.id] = CGSize(width: w, height: h); return sizes[p.id] }
+func sizeOf(_ p: Photo) -> CGSize? { if let z = sizes[p.id] { return z }; guard let s = CGImageSourceCreateWithURL(Mac.shelf.file(p.id) as CFURL, nil), let q = CGImageSourceCopyPropertiesAtIndex(s, 0, nil) as? [CFString: Any], let w = q[kCGImagePropertyPixelWidth] as? Double, let h = q[kCGImagePropertyPixelHeight] as? Double, w > 0 else { return nil }; sizes[p.id] = CGSize(width: w, height: h); return sizes[p.id] }
 /// One of the two photos in the form. It can be dragged about to choose what shows.
 struct PhotoSlot: View { let side: Face_, name: String, card: Photo?, cover: Photo?, hue: Double, set: (Photo?) -> Void, onFind: () -> Void, onDraw: () -> Void; @State private var over = false; @State private var busy = false; @State private var from: (Double, Double)?; @State private var z = CGSize(width: 1, height: 1); @FocusState private var on: Bool
   private func add(_ x: Carried?, _ n: String = "") { busy = true; later { let p = await bring(x, n); busy = false; if let p { set(p) } } }

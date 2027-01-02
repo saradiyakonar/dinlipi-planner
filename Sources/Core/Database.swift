@@ -90,7 +90,7 @@ private func makeTables() -> [Table] { [
   list("subjects", \.subjects), list("topics", \.topics), list("exams", \.exams), list("sessions", \.sessions),
   { let c = colsOf(Meal.self); return pairs("meals", "day", "slot", c, \.meals, { $0.rawValue }, { Slot(rawValue: $0) }, { cells($0, c) }, { thing(Meal.self, $0, c) }) }(), list("dishes", \.dishes), things("bazaar", "week", \.bazaar), list("recipes", \.recipes), list("cares", \.cares), list("pantry", \.pantry), list("marks", \.marks), list("lists", \.lists),
   list("txns", \.txns), number("budgets", "category", "amount", \.budgets), list("bills", \.bills), list("sips", \.sips), list("emis", \.emis), list("pots", \.pots),
-  list("books", \.books), list("quotes", \.quotes), list("goals", \.goals), list("notes", \.notes), list("board", \.board), list("moments", \.moments),
+  list("books", \.books), list("quotes", \.quotes), list("goals", \.goals), list("notes", \.notes), list("pages", \.pages), list("board", \.board), list("moments", \.moments),
   book("stories_seen", "day", [Col(name: "stories", kind: .json)], \.storySeen, { [.text(jsonText($0))] }, { ($0.first.flatMap { jsonOf($0.str) }) as? [String] }),
 ] }
 /// The planner's file. `kept` holds what can always be fetched again, and `claude_notes` what Claude's tools ask the app to change.

@@ -100,6 +100,7 @@ if only.isEmpty || only == "database" { let t = Date(), bad = try databaseChecks
 if only.isEmpty || only == "links" { let bad = try await linkChecks(); failed += bad; if bad.isEmpty { passed += 1 } }
 if only.isEmpty || only == "plan" { let bad = planChecks(); failed += bad; if bad.isEmpty { passed += 1 } }
 if only.isEmpty || only == "home" { let bad = homeChecks(); failed += bad; if bad.isEmpty { passed += 1 } }
+if only.isEmpty || only == "pages" { let bad = pageChecks(); failed += bad; if bad.isEmpty { passed += 1 } }
 for k in gold.keys.sorted() where !asked.contains(k) { failed.append("\(k): never asked") }
 if !renewed.isEmpty { try JSONSerialization.data(withJSONObject: gold.merging(renewed) { $1 }, options: [.sortedKeys, .withoutEscapingSlashes]).write(to: URL(fileURLWithPath: CommandLine.arguments[1])); print("renewed \(renewed.count)") }
 print("\(passed) the same, \(failed.count) different"); for f in failed { print("✗ " + f) }; exit(failed.isEmpty ? 0 : 1)
