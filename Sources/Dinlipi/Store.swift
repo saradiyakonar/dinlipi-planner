@@ -20,7 +20,7 @@ enum Saver {
   static func soon(taking n: [Int64] = [], after: Double = 0.35) { dirty = true; taken += n; job?.cancel(); let j = DispatchWorkItem { go() }; job = j; DispatchQueue.main.asyncAfter(deadline: .now() + after, execute: j) }
   private static func go() { guard dirty, store.ready else { return }; dirty = false; let s = S, t = taken; taken = []; line.async { var good = true; do { try keeper.save(s, taken: t) } catch { good = false; NSLog("Dinlipi could not save: \(error)") }; DispatchQueue.main.async { if !good { taken = t + taken; soon(after: 4) }; if store.saveError == good { store.saveError = !good } } } }
   /// Before the app closes: waits until everything is safely on the disk.
-  static func now() { job?.cancel(); let s = S, t = taken, need = dirty && store.ready; dirty = false; taken = []; line.sync { if need { do { try keeper.save(s, taken: t) } catch { NSLog("Dinlipi could not save: \(error)") } } } }
+  static func now() { Pen.open?.flush(); job?.cancel(); let s = S, t = taken, need = dirty && store.ready; dirty = false; taken = []; line.sync { if need { do { try keeper.save(s, taken: t) } catch { NSLog("Dinlipi could not save: \(error)") } } } }
   static func keep<V: Encodable>(_ k: String, _ v: V?) { line.async { keeper.db.keep(k, v) } }
   static func notes() -> [(id: Int64, change: Change?)] { line.sync { (try? keeper.db.notes()) ?? [] } }
   static func kept<V: Decodable>(_ k: String, _ t: V.Type = V.self) -> V? { line.sync { keeper.db.kept(k, t) } }

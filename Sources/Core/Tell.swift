@@ -95,7 +95,7 @@ extension Planner {
   /// Makes something that's already here different.
   private mutating func change(_ x: Told, _ day: ISO, now: Int?, _ moves: inout Moves) { guard let c = x.change else { return }; let p = c.ref.parts(":"), on = p[1], id = p.dropFirst(2).joined(separator: ":"), s = self; switch p[0] {
     case "task": guard let t = tasks.by(id) else { return }; switch c.act {
-      case .done: if !t.done { toggleTask(id, day) }; case .rename: tasks.edit(id) { $0.title = c.name! }; case .remove: tasks.drop(id); for d in plans.keys { plans[d]!.blocks.removeAll { $0.what == .task && $0.ref == id } }
+      case .done: if !t.done { toggleTask(id, day) }; case .rename: tasks.edit(id) { $0.title = c.name! }; case .remove: drop(task: id); for d in plans.keys { plans[d]!.blocks.removeAll { $0.what == .task && $0.ref == id } }
       case .move: if let m = x.mins { tasks.edit(id) { $0.mins = m } }; let d = x.day ?? day, at = d == day ? now : nil; if x.day != nil, t.due != nil { tasks.edit(id) { $0.due = d } }
         if let a = x.start { if let b = seat(id, d, late(a)) { moves[d, default: []].append((b, late(a), x.mins)) } } else { if x.day != nil { sendTo(id, d, now: at) }; if let m = x.mins, let b = plans[d]?.blocks.first(where: { $0.what == .task && $0.ref == id }) { stretchBlock(b.id, d, to: m, at) } } }
     case "event": guard let e = events.by(id) else { return }; let many = e.repeat != .none; switch c.act {

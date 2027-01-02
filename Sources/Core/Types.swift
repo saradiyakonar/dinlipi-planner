@@ -101,10 +101,10 @@ struct Planner: Codable, Equatable {
   var meals: [ISO: DayMeals] = [:]; var dishes: [CustomDish] = []; var bazaar: [ISO: Bazaar] = [:]
   var txns: [Txn] = []; var budgets: [String: Double] = [:]; var bills: [Bill] = []; var sips: [Sip] = []; var emis: [Emi] = []; var pots: [Pot] = []
   var books: [Book] = []; var quotes: [Quote] = []; var reading: [ISO: Double] = [:]
-  var goals: [Goal] = []; var notes: [Note] = []; var board: [Pic] = []; var recipes: [Recipe] = []; /** Chores and plants, and what's in the kitchen. */ var cares: [Care] = []; var pantry: [Stock] = []; /** Dates to remember, and lists to tick through. */ var marks: [Remind] = []; var lists: [Ticks] = []; var moments: [Memory] = []; var storySeen: [ISO: [String]] = [:]; var seenLevel = 1
+  var goals: [Goal] = []; var notes: [Note] = []; /** Long notes on topics and tasks, and the pages inside them. */ var pages: [NotePage] = []; var board: [Pic] = []; var recipes: [Recipe] = []; /** Chores and plants, and what's in the kitchen. */ var cares: [Care] = []; var pantry: [Stock] = []; /** Dates to remember, and lists to tick through. */ var marks: [Remind] = []; var lists: [Ticks] = []; var moments: [Memory] = []; var storySeen: [ISO: [String]] = [:]; var seenLevel = 1
   /// Goes up with every change, so worked-out numbers know when they're old. Never saved.
   var rev = 0
-  enum CodingKeys: String, CodingKey, CaseIterable { case version, profile, settings, habits, habitLog, off, water, sleep, journal, plans, events, tasks, projects, meetings, inboxDone, codeOff, subjects, topics, exams, sessions, meals, dishes, bazaar, txns, budgets, bills, sips, emis, pots, books, quotes, reading, goals, notes, board, recipes, cares, pantry, marks, lists, moments, storySeen, seenLevel }
+  enum CodingKeys: String, CodingKey, CaseIterable { case version, profile, settings, habits, habitLog, off, water, sleep, journal, plans, events, tasks, projects, meetings, inboxDone, codeOff, subjects, topics, exams, sessions, meals, dishes, bazaar, txns, budgets, bills, sips, emis, pots, books, quotes, reading, goals, notes, pages, board, recipes, cares, pantry, marks, lists, moments, storySeen, seenLevel }
 }
 
 // ── Reading files kindly: a missing or odd value becomes a plain one instead of losing the whole planner ──

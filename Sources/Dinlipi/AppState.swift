@@ -4,10 +4,10 @@ import SwiftUI
 let PAGES: [(id: String, name: String)] = [("today", "Today"), ("calendar", "Calendar"), ("meals", "Meals"), ("home", "Home"), ("work", "Work"), ("study", "Study"), ("money", "Money"), ("library", "Library"), ("wellbeing", "Wellbeing"), ("goals", "Goals"), ("journal", "Journal"), ("notes", "Notes")]
 struct Clock_: Codable, Equatable { var kind: SessionKind, refId: String?, label: String, total: Double, left: Double, startedAt: Double? }
 struct WorkAt: Equatable { var tab = "board", meeting: String?, mine = false }
-@Observable final class UI { var page = "today"; var day = today(); var min = minuteOf(now()); var tod: String?; var add = false; var timer: Clock_?; var calDay: ISO?; var party = 0; var book: String?; var meals = "week"; var recipe: String?; /** The recipe being cooked, step by step. */ var cooking: String?; var ahead = false; /** The day being looked back on, in the evening. */ var evening: ISO?; var tell = false; var work = WorkAt(); var top = 0; /** Scrolls the page a little, while a card is held near its edge. */ var nudge = Nudge(); /** How tall the timeline is while its edge is held. */ var dayTall: Double? }
+@Observable final class UI { var page = "today" { didSet { if note != nil { note = nil } } }; /** The page of notes that's open, over whichever page it was opened from. */ var note: String?; /** The subject that's picked in Study. */ var subject: String?; var day = today(); var min = minuteOf(now()); var tod: String?; var add = false; var timer: Clock_?; var calDay: ISO?; var party = 0; var book: String?; var meals = "week"; var recipe: String?; /** The recipe being cooked, step by step. */ var cooking: String?; var ahead = false; /** The day being looked back on, in the evening. */ var evening: ISO?; var tell = false; var work = WorkAt(); var top = 0; /** Scrolls the page a little, while a card is held near its edge. */ var nudge = Nudge(); /** How tall the timeline is while its edge is held. */ var dayTall: Double? }
 struct Nudge: Equatable { var by = 0.0, n = 0 }
 let ui = UI()
-func go(_ p: String) { if ui.page == p { ui.top += 1 } else { ui.page = p } }
+func go(_ p: String) { if ui.page == p { if ui.note != nil { ui.note = nil } else { ui.top += 1 } } else { ui.page = p } }
 /// The pages that are turned on, in order.
 var pagesNow: [(id: String, name: String)] { let off = S.settings.hidden; let o = S.settings.order ?? []; return allPages.filter { !off.contains($0.id) } }
 /// Every page, in the order it's been put in. One added since then sits next to its usual neighbour.
