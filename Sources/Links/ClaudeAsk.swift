@@ -1,7 +1,7 @@
 import Foundation
 @testable import Core
 /// Asks the Claude Code already signed in on this Mac, and gets an answer in a fixed shape. It's given no tools, no files and no settings, so all it can do is answer, and nothing is kept of the conversation.
-struct ClaudeAsk: Sendable { let bin: String?; var model = "sonnet"
+struct ClaudeAsk: Sendable { let bin: String?; var model = "claude-sonnet-5-6"
   /// What was asked goes in through the door, never on the command line, where other programs could read it.
   func ask(_ role: String, _ text: String, _ shape: [String: Any], effort: String = "low", timeout: Double = 150) async throws -> Json {
     guard let bin else { throw Why("noclaude") }
